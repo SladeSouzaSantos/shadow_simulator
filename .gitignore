@@ -2,3 +2,9 @@ __pycache__/
 .streamlit/
 .venv/
 *.pyc
+
+# MiniMac operator state
+/.env
+/.env.*
+/nginx.conf
+/.minimac-*

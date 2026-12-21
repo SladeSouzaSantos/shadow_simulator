@@ -1,0 +1,18 @@
+services:
+  shadow-dashboard:
+    image: ${DEPLOY_IMAGE:?set a release image}
+    command: ["streamlit", "run", "shadow_app.py", "--server.port", "8501", "--server.address", "0.0.0.0", "--server.headless", "true", "--browser.serverAddress", "${DEPLOY_HOST:?set public hostname}", "--browser.serverPort", "443"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; assert urllib.request.urlopen('http://127.0.0.1:8501/_stcore/health', timeout=5).read().strip() == b'ok'"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+      start_period: 30s
+    networks:
+      edge:
+        aliases: ["shadow-dashboard-${DEPLOY_ENV:?set deployment environment}"]
+networks:
+  edge:
+    external: true
+    name: ${NGINX_EDGE_NETWORK:-nginx_default}
