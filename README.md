@@ -13,9 +13,9 @@
 - **Linguagem**: Python 3.10
 - **Dashboard**: Streamlit
 - **Gráficos**: Plotly (Polar charts)
-- **Containerização**: Docker & Docker Swarm
-- **CI/CD**: GitHub Actions (Build ARM64 para Raspberry Pi)
-- **Rede**: Tailscale (Acesso remoto seguro)
+- **Containerização**: Docker Compose
+- **CI/CD**: GitHub Actions (Build AMD64 para MiniMac)
+- **Rede**: Nginx central e Cloudflare Tunnel
 
 ## 📦 Como Executar (Localmente)
 1. Instale as dependências:
@@ -28,35 +28,8 @@ pip install -r requirements.txt
 ```bash
 streamlit run shadow_app.py
 ```
-## 🏗️ Fluxo de Deploy Automatizado
+## Deploy — MiniMac
 
-O deploy deste projeto é 100% automatizado via **GitHub Actions**, garantindo que a versão em produção no Raspberry Pi esteja sempre sincronizada com a branch `main`.
+A pipeline testa o dashboard com os dados geográficos locais e pelo Nginx, e publica uma imagem linux/amd64 no GHCR. A ativação é manual e usa o Nginx central. Veja [deploy/README.md](deploy/README.md).
 
-| Etapa | Ferramenta | Descrição |
-| :--- | :--- | :--- |
-| **Linting** | Super-Linter | Validação estática de sintaxe Python e arquivos YAML. |
-| **Build** | Docker Buildx | Geração de imagem nativa **ARM64** para o Raspberry Pi. |
-| **Registry** | GHCR.io | Armazenamento seguro da imagem no GitHub Container Registry. |
-| **Transporte** | Tailscale + SCP | Transferência segura do `docker-stack.yml` via túnel VPN. |
-| **Orquestração**| Docker Swarm | Atualização do serviço com `stack deploy` e pull da nova imagem. |
-
-### 🚀 Detalhamento do Processo
-
-1.  **Qualidade de Código**: O workflow inicia validando se não existem erros de formatação ou lógica básica que possam quebrar o build.
-2.  **Integração Contínua (CI)**:
-    * Utilizamos o **QEMU** para emular o ambiente ARM64 no Ubuntu do GitHub.
-    * A imagem é buildada e enviada diretamente para o repositório de pacotes do GitHub.
-3.  **Entrega Contínua (CD)**:
-    * **Conexão**: O GitHub estabelece uma ponte segura com o Raspberry Pi via **Tailscale**.
-    * **Sincronização**: O arquivo de configuração local é substituído pela versão do repositório via **SCP**.
-    * **Deploy**: O comando `docker stack deploy` instrui o Swarm a realizar um *rolling update* do dashboard.
-4.  **Exposição e Conectividade**:
-    * **Porta Local**: O container responde na porta `8092`.
-    * **Túnel Externo**: O **Cloudflare Tunnel** gerencia o tráfego de `https://shadow.greencity.net.br/` diretamente para o container, garantindo estabilidade para os WebSockets do Streamlit e eliminando a necessidade de proxies locais complexos.
-5.  **Verificação de Saúde**: Um Health Check automático via `curl` confirma que a aplicação está online antes de finalizar o Job com sucesso.
-
----
-<br>
-<br>
-<p align="center"> Desenvolvido por <strong>Pedro H. Alves de Souza Santos</strong> </p>
-<p align="center"> <em>Engenharia de Software & Energia Sustentável</em> </p>
+O arquivo docker-stack.yml é histórico (Raspberry Pi/Swarm), não deve ser usado no MiniMac.

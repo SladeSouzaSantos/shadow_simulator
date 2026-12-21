@@ -1,0 +1,11 @@
+.git
+**/__pycache__
+**/.venv
+**/*.pyc
+.env
+.env.*
+.minimac-*
+/nginx.conf
+*.pem
+*.key
+.streamlit/secrets.toml
